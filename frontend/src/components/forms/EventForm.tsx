@@ -1,20 +1,30 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import type { CampusEvent, EventFormData } from "../../types/campus-event";
 import { validateEvent, type EventFormErrors } from "../../utils/validate-event";
+import { apiDateToInput } from "../../utils/format-date";
 
 interface EventFormProps {
   initialData?: EventFormData | CampusEvent;
   submitText?: string;
-  onSubmit: (data: EventFormData) => void;
+  submitting?: boolean;
+  serverError?: string;
+  onSubmit: (data: EventFormData) => Promise<void> | void;
 }
 
-export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: EventFormProps) {
+export function EventForm({
+  initialData,
+  submitText = "Kaydet",
+  submitting = false,
+  serverError = "",
+  onSubmit,
+}: EventFormProps) {
   const [data, setData] = useState<EventFormData>({
     title: initialData?.title || "",
     category: initialData?.category || "",
-    date: initialData?.date || "",
+    date: initialData?.date ? apiDateToInput(initialData.date) : "",
+    time: initialData?.time || "",
     location: initialData?.location || "",
-    quota: initialData?.quota || 50,
+    capacity: initialData?.capacity ?? initialData?.quota ?? 50,
     description: initialData?.description || "",
   });
 
@@ -25,9 +35,10 @@ export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: Even
       setData({
         title: initialData.title || "",
         category: initialData.category || "",
-        date: initialData.date || "",
+        date: initialData.date ? apiDateToInput(initialData.date) : "",
+        time: initialData.time || "",
         location: initialData.location || "",
-        quota: initialData.quota || 50,
+        capacity: initialData.capacity ?? initialData.quota ?? 50,
         description: initialData.description || "",
       });
     }
@@ -39,26 +50,47 @@ export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: Even
     const { name, value } = e.target;
     setData((prev) => ({
       ...prev,
-      [name]: name === "quota" ? (value === "" ? "" : Number(value)) : value,
+      [name]: name === "capacity" ? (value === "" ? undefined : Number(value)) : value,
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return;
     const found = validateEvent(data);
     setErrors(found);
 
     if (Object.keys(found).length === 0) {
-      onSubmit(data);
+      await onSubmit(data);
     }
   };
 
   return (
     <div className="form-card">
+      {serverError && (
+        <div
+          role="alert"
+          style={{
+            backgroundColor: "#fdecea",
+            color: "#b71c1c",
+            border: "1px solid #f5c6cb",
+            padding: "10px 12px",
+            borderRadius: "4px",
+            marginBottom: "14px",
+            fontSize: "13.5px",
+          }}
+        >
+          {serverError}
+        </div>
+      )}
+
       <form noValidate onSubmit={handleSubmit}>
         <div style={{ marginBottom: "10px" }}>
-          <label style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>Etkinlik Adı</label>
+          <label htmlFor="title" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Etkinlik Adı
+          </label>
           <input
+            id="title"
             type="text"
             name="title"
             className={`input-field ${errors.title ? "error" : ""}`}
@@ -70,8 +102,11 @@ export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: Even
         </div>
 
         <div style={{ marginBottom: "10px" }}>
-          <label style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>Kategori</label>
+          <label htmlFor="category" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Kategori
+          </label>
           <select
+            id="category"
             name="category"
             className={`select-field ${errors.category ? "error" : ""}`}
             aria-invalid={errors.category ? true : undefined}
@@ -88,22 +123,41 @@ export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: Even
         </div>
 
         <div style={{ marginBottom: "10px" }}>
-          <label style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>Tarih</label>
+          <label htmlFor="date" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Tarih
+          </label>
           <input
-            type="text"
+            id="date"
+            type="date"
             name="date"
             className={`input-field ${errors.date ? "error" : ""}`}
             aria-invalid={errors.date ? true : undefined}
             value={data.date}
             onChange={handleChange}
-            placeholder="12 Ekim 2026, 14:00"
           />
           {errors.date && <span className="hata-metni error-text">{errors.date}</span>}
         </div>
 
         <div style={{ marginBottom: "10px" }}>
-          <label style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>Yer</label>
+          <label htmlFor="time" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Saat
+          </label>
           <input
+            id="time"
+            type="time"
+            name="time"
+            className="input-field"
+            value={data.time || ""}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div style={{ marginBottom: "10px" }}>
+          <label htmlFor="location" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Yer
+          </label>
+          <input
+            id="location"
             type="text"
             name="location"
             className={`input-field ${errors.location ? "error" : ""}`}
@@ -115,21 +169,27 @@ export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: Even
         </div>
 
         <div style={{ marginBottom: "10px" }}>
-          <label style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>Kontenjan</label>
+          <label htmlFor="capacity" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Kontenjan
+          </label>
           <input
+            id="capacity"
             type="number"
-            name="quota"
-            className={`input-field ${errors.quota ? "error" : ""}`}
-            aria-invalid={errors.quota ? true : undefined}
-            value={data.quota}
+            name="capacity"
+            className={`input-field ${errors.capacity ? "error" : ""}`}
+            aria-invalid={errors.capacity ? true : undefined}
+            value={data.capacity ?? ""}
             onChange={handleChange}
           />
-          {errors.quota && <span className="hata-metni error-text">{errors.quota}</span>}
+          {errors.capacity && <span className="hata-metni error-text">{errors.capacity}</span>}
         </div>
 
         <div style={{ marginBottom: "16px" }}>
-          <label style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>Açıklama</label>
+          <label htmlFor="description" style={{ display: "block", marginBottom: "3px", fontSize: "13px" }}>
+            Açıklama
+          </label>
           <textarea
+            id="description"
             name="description"
             className={`textarea-field ${errors.description ? "error" : ""}`}
             aria-invalid={errors.description ? true : undefined}
@@ -140,7 +200,9 @@ export function EventForm({ initialData, submitText = "Kaydet", onSubmit }: Even
           {errors.description && <span className="hata-metni error-text">{errors.description}</span>}
         </div>
 
-        <button type="submit" className="btn-theme">{submitText}</button>
+        <button type="submit" className="btn-theme" disabled={submitting}>
+          {submitting ? "Gönderiliyor..." : submitText}
+        </button>
       </form>
     </div>
   );

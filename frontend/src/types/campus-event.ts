@@ -1,14 +1,31 @@
-export type Category = "Seminer" | "Atölye" | "Söyleşi" | "Yarışma" | string;
+﻿export type Category = "Seminer" | "Atölye" | "Söyleşi" | "Yarışma" | string;
+
+export interface User {
+  _id: string;
+  name: string;
+  email: string;
+}
 
 export interface CampusEvent {
-  id: string;
+  _id: string;
   title: string;
   description: string;
   date: string;
   time?: string;
   category: string;
   capacity?: number;
-  quota?: number; // <-- Buraya quota eklendi
+  quota?: number;
   location?: string;
+  owner?: string;
 }
-export type EventFormData = Omit<CampusEvent, "id">;
+
+export interface EventFormData {
+  title: string;
+  category: string;
+  date: string;
+  time?: string;
+  location: string;
+  capacity?: number;
+  quota?: number;
+  description: string;
+}

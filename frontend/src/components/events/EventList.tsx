@@ -1,4 +1,4 @@
-import type { CampusEvent } from "../../types/campus-event";
+﻿import type { CampusEvent } from "../../types/campus-event";
 import EventCard from "./EventCard";
 
 interface EventListProps {
@@ -15,7 +15,7 @@ function EventList({ events, onShowDetail, emptyText = "Etkinlik bulunamadı." }
   return (
     <div className="etkinlik-listesi">
       {events.map((event) => (
-        <EventCard key={event.id} event={event} onShowDetail={onShowDetail} />
+        <EventCard key={event._id} event={event} onShowDetail={onShowDetail} />
       ))}
     </div>
   );

@@ -1,4 +1,4 @@
-import type { EventFormData } from "../types/campus-event";
+﻿import type { EventFormData } from "../types/campus-event";
 
 export type EventFormErrors = Partial<Record<keyof EventFormData, string>>;
 
@@ -14,15 +14,17 @@ export function validateEvent(data: EventFormData): EventFormErrors {
   }
 
   if (!data.date || !data.date.trim()) {
-    errors.date = "Tarih, saat, yer boş olamaz.";
+    errors.date = "Tarih boş olamaz.";
   }
 
   if (!data.location || !data.location.trim()) {
-    errors.location = "Tarih, saat, yer boş olamaz.";
+    errors.location = "Yer boş olamaz.";
   }
 
-  const capacity = Number(data.quota);
+  const rawCap = data.capacity ?? data.quota;
+  const capacity = Number(rawCap);
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
+    errors.capacity = "1 ile 1000 arası tam sayı.";
     errors.quota = "1 ile 1000 arası tam sayı.";
   }
 

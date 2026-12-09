@@ -1,4 +1,4 @@
-import type { CampusEvent, Category } from "../types/campus-event";
+﻿import type { CampusEvent, Category } from "../types/campus-event";
 
 export function searchEvents(list: CampusEvent[], text: string): CampusEvent[] {
   const q = text.trim().toLocaleLowerCase("tr-TR");
@@ -22,7 +22,7 @@ export function findEventById(
   list: CampusEvent[],
   id: string
 ): CampusEvent | undefined {
-  return list.find((e) => e.id === id);
+  return list.find((e) => e._id === id);
 }
 
 export function filterEvents(

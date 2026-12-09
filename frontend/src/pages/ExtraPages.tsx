@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { useEvents } from "../context/EventContext";
 import { Link } from "react-router-dom";
 
@@ -15,7 +15,7 @@ export const ProfilePage: React.FC = () => {
 
 export const FavoritesPage: React.FC = () => {
   const { events, favorites } = useEvents();
-  const favEvents = events.filter((ev) => favorites.includes(ev.id));
+  const favEvents = events.filter((ev) => favorites.includes(ev._id));
 
   return (
     <div style={{ padding: "20px" }}>
@@ -25,8 +25,8 @@ export const FavoritesPage: React.FC = () => {
       ) : (
         <ul>
           {favEvents.map((ev) => (
-            <li key={ev.id}>
-              <Link to={`/etkinlik/${ev.id}`}><strong>{ev.title}</strong></Link> - {ev.date}
+            <li key={ev._id}>
+              <Link to={`/etkinlik/${ev._id}`}><strong>{ev.title}</strong></Link> - {ev.date}
             </li>
           ))}
         </ul>

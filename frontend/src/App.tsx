@@ -1,7 +1,8 @@
-import { Routes, Route } from "react-router-dom";
+﻿import { Routes, Route } from "react-router-dom";
 import Header from "./components/Layout/Header";
 import Navigation from "./components/Layout/Navigation";
 import Footer from "./components/Layout/Footer";
+import { ProtectedRoute } from "./components/Layout/ProtectedRoute";
 
 import { HomePage } from "./pages/HomePage";
 import { EventsPage } from "./pages/EventsPage";
@@ -22,9 +23,30 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="/admin/new" element={<AddEventPage />} />
-          <Route path="/admin/edit/:id" element={<EditEventPage />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/new"
+            element={
+              <ProtectedRoute>
+                <AddEventPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/edit/:id"
+            element={
+              <ProtectedRoute>
+                <EditEventPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
